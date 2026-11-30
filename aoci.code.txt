@@ -1,6 +1,6 @@
 #AOCI-CODE-VOLUME: 1
 
-===/Users/dax/codes/odc/===
+===/<repository>/===
 .gitattributes[FG5T]: F:Pins repository-wide text normalization and line endings | R:code:.gitignore | A:text=auto eol=lf | S:Windows checkouts must keep LF or the byte-exact spec vectors stop matching on that machine
 .gitignore[FG4T]: F:Keeps build output, SQLite files, Apple build artifacts and local worktrees out of Git | R:code:Cargo.toml | A:target odc-e2e build apps/apple .worktrees/ | S:Fixture .db files are re-included because Swift tests open that committed copy; .worktrees/ holds local git worktrees
 AGENTS.md[SG6S]: F:Records repository-specific agent rules and the AOCI managed cognition block | R:code:aoci.txt | A:AOCI managed block | S:An aoci run rewrites only the managed block; hand edits inside it are replaced without warning
@@ -16,19 +16,19 @@ rustfmt.toml[FG4T]: F:Pins the rustfmt edition used by fmt checks in CI and loca
 rust-toolchain.toml[FG5T]: F:Requests the stable toolchain with rustfmt and clippy for rustup users | R:code:rustfmt.toml | A:[toolchain] | S:Homebrew Cargo ignores this file; only rustup honours it
 build-app.sh[OV5T]: F:Compatibility alias that forwards to scripts/build-app.sh with the same arguments | R:code:scripts/build-app.sh | A:exec scripts/build-app.sh | S:Kept only for old callers; the real logic lives in scripts, so new options belong there or they will not reach this entry
 
-===/Users/dax/codes/odc/.github/workflows/===
+===/<repository>/.github/workflows/===
 ci.yml[OV7T]: F:Runs fmt, clippy, tests, docs, Apple framework/Swift and dependency-policy gates | R:code:deny.toml | A:jobs test apple deny | S:The apple job builds the XCFramework before Xcode; skipping it lets UI-only changes pass while the FFI link is broken
 
-===/Users/dax/codes/odc/crates/odc-cli/===
+===/<repository>/crates/odc-cli/===
 Cargo.toml[FG5T]: F:Declares the odc-cli package, its odc binary target and dependencies pinned to the matching odc-core version | R:code:crates/odc-cli/src/main.rs | A:[[bin]] odc odc-core clap serde | S:Scripts invoke target/debug/odc by that exact name; the odc-core version must track the workspace release or the CLI links against a stale core
 
-===/Users/dax/codes/odc/crates/odc-cli/src/===
+===/<repository>/crates/odc-cli/src/===
 main.rs[OA7L]: F:CLI for odc: import with MDX profile and JSON report, commit, log, lookup, search, export, pack, fetch, diff, merge, gc, signing, patch, survey, trust | R:code:crates/odc-core/src/mdx_import.rs, code:crates/odc-core/src/repo.rs | A:Command Subcommand Import MdxImportArgs Survey dump_limit | S:--profile and --json are rejected unless --format is mdx; a P0 miss only prints a warning and still exits 0, so CI must parse the report's p0_failed instead of relying on the exit code
 
-===/Users/dax/codes/odc/crates/odc-core/===
+===/<repository>/crates/odc-core/===
 Cargo.toml[FG5T]: F:Declares core dependencies: BLAKE3, Ed25519 and PKCS#8, HTML repair and block formatting, bundled SQLite, the MDict reader, zstd and unicode normalisation | R:code:crates/odc-core/src/lib.rs | A:blake3 ed25519-dalek html5ever lightningcss markup5ever_rcdom rusqlite bundled mdictlib zstd | S:rusqlite uses the bundled feature; dropping it links the host SQLite and changes behaviour between macOS and Linux
 
-===/Users/dax/codes/odc/crates/odc-core/examples/===
+===/<repository>/crates/odc-core/examples/===
 gen_testvectors.rs[XG6M]: F:Regenerates the machine-readable spec vectors from the current implementation | R:code:spec/testvectors/block_encoding.json | A:fn main | S:This tool mirrors the encoder, so its output cannot prove conformance; the hand-computed vectors in tests/vectors_extra.rs are the independent check
 lookup_bench.rs[TP6T]: F:Benchmarks committed-key lookup latency and reports p50, p95 and max | R:code:crates/odc-core/src/repo.rs | A:main Repo::show for_each_entry | S:Requires a repository that already has commits; it panics on an empty entry table and samples 1000 keys by default
 format_sample.rs[XG5M]: F:Measures the block formatter on a real MDX dictionary and writes per-record rows, samples.json and a text-equivalence summary | R:code:crates/odc-core/src/block_fmt.rs | A:main text_sequence 0x5eed_1234_abcd_0001 | S:It draws the same deterministic reservoir sample as the formatter-selection spike, so the numbers stay comparable; it only reads a dictionary and never re-encodes one
@@ -36,7 +36,7 @@ ldoce6_adapter.rs[XG6L]: F:Acceptance harness for the LDOCE6 adapter: samples 20
 profile_compare.rs[XG6L]: F:Compares the LDOCE6 adapter with an odc.profile pack over raw, golden and source fragments, printing coverage versus the four rates and a dump index | R:code:crates/odc-core/src/profile/exec.rs, code:crates/odc-core/src/profile/contract.rs | A:--raw --golden --source D1 contract entries/<key>-l1.html --strict --dump index.json | S:Only --strict gates: exit 6 unless coverage is 100%, unadapted 0 and every adapted record passes; without it the ruler measures and exits 0. Dump names percent-encode keys; index.json maps back
 profile_run.rs[XG6M]: F:Runs an ODC profile over a JSONL sample set, printing one JSON line per record and writing a summary report | R:code:crates/odc-core/src/profile/exec.rs | A:--profile --input --report | S:No inference: it only applies the profile and measures it, so a wrong verdict is a profile bug. The dict slug is the profile id's first segment, never a constant: it must match data-odc-dict
 
-===/Users/dax/codes/odc/crates/odc-core/src/===
+===/<repository>/crates/odc-core/src/===
 cbor.rs[KG8L]: F:Deterministic CBOR subset used for entry payloads, index frames and hash maps | R:code:crates/odc-core/src/varint.rs | A:Value encode decode validate_canonical | S:Map keys sort by canonical encoding, not lexical order, so comparing decoded maps by insertion order fails on mixed key lengths
 cdc.rs[KG7M]: F:Cuts the record stream into content-defined chunks with a gear hash and size bounds | R:code:crates/odc-core/src/block.rs | A:boundaries_shaped boundaries StreamChunker Cut | S:The rolling state resets at every boundary and at the maximum chunk size; removing either reset shifts every later boundary
 entry.rs[DB7M]: F:Normalises dictionary keys and encodes entry payloads with forward-compatible extra fields | R:code:crates/odc-core/src/cbor.rs | A:Entry Def normalize_key decode_payload | S:Unknown payload fields are preserved in extra but duplicate keys are collapsed; accepting them would make payload hashes depend on input order
@@ -68,7 +68,7 @@ doc.rs[KG6S]: F:Small DOM helpers shared by the rule executor and the presentati
 survey.rs[KG8L]: F:Dialect survey measuring a dictionary's HTML without any profile: slot kinds, template clusters, outlier share, coverage and an easy, medium or manual verdict | R:code:crates/odc-core/src/survey_dump.rs | A:KindClass DEFAULT_SAMPLES_PER_CLUSTER OUTLIER_SHARE DEFAULT_CORE_THRESHOLD ALIAS_PREFIX | S:The survey knows nothing about the profile format or the executor; it only counts what the corpus repeats, so its verdict needs no rules
 survey_dump.rs[KG6L]: F:Stratified sampling for survey --dump-jsonl: buckets body records by headword initial and fills proportional quotas by stride; a limit of 0 keeps everything | R:code:crates/odc-core/src/survey.rs | A:bucket_label OTHER_BUCKET SamplePlan SampleReport BucketSample SampledRecord quotas | S:Alias records and empty bodies are never sampled because the source contract compares fragments, not pointers; SamplePlan.limit 0 means a full dump, never an empty sample
 
-===/Users/dax/codes/odc/docs/===
+===/<repository>/docs/===
 design-rationale.md[SG6M]: F:Records why the format looks this way, separately from the normative rules | R:code:docs/odc-spec.md | A:Design rationale | S:Non-normative: where it disagrees with odc-spec.md the spec wins, and a new trade-off belongs here before the spec moves
 odc-spec.md[SG9L]: F:Normative specification for blocks, payloads, chunking, hashing, storage, merge, patch, signature sidecars, error codes and MDX mapping | R:code:crates/odc-core/src/lib.rs | A:entry key record commit Signature sidecar v1 ODC-E | S:Frozen M0 draft at format 0.1 and the single authority for interoperability: the implementation follows this file, so a behaviour change needs a spec revision first
 mdx-compat.md[SG6M]: F:Documents supported MDX and MDD variants, the parser choice, sanitising mode, the record size limit and known gaps | R:code:crates/odc-core/src/mdx_scan.rs | A:ODC-E021 ODC-E022 UTF-16LE html5ever DEFAULT_MAX_RECORD_BYTES block_fmt | S:Unsupported engine versions fail with ODC-E021 rather than a partial import, and records above the 4 MiB default are skipped with ODC-E022 instead of truncating the body
@@ -84,7 +84,7 @@ odc-presentation.md[SG8S]: F:Presentation-layer spec v0: document skeleton, bloc
 odc-profile.schema.json[FC7M]: F:JSON Schema for odc.profile/v0: header, dictionary, engine, rule operators and the P0 cardinality condition | R:code:crates/odc-core/src/profile/schema.rs, code:docs/profile-contract.md | A:schema_version profile_id dict engine rules allOf | S:additionalProperties stays true, so the schema documents the contract while the Rust validator stays the authority; the allOf branch mirrors the P0 cardinality rule for third-party validators.
 profile-contract.md[SG7M]: F:Explains the D1 source-to-L1 ruler: golden panes, coverage vs the four rates, known diffs, P0 cardinality and importing with --profile | R:code:crates/odc-core/src/profile/contract.rs, code:docs/odc-profile.schema.json | A:coverage unadapted --strict cardinality.min P0_SLOTS --profile | S:Ground truth is the source fragment, never golden panes; only --strict gates (exit 6). An omitted cardinality.min means 0 and flattens coverage, so 4.1 requires it; --profile/--json are MDX-only.
 
-===/Users/dax/codes/odc/scripts/===
+===/<repository>/scripts/===
 e2e.sh[OQ6M]: F:End-to-end demo that builds the CLI and runs init, import, commits, diff, verify, MDX import, patch, merge and publish or trust in a scratch directory | R:code:crates/odc-cli/src/main.rs | A:cargo build --bin odc init import commit pack publish trust | S:Runs entirely under a temp WORK directory and stops at the first failing step, so it never touches a developer repository
 bench-shallow.sh[SG6M]: F:Builds a 100k-entry multi-commit repository and compares full/shallow pack sizes against a fresh HEAD repository | R:code:crates/odc-testkit/src/bin/gen-entries.rs | A:ODC_BENCH_SHALLOW_COUNT ODC_BENCH_SHALLOW_BATCHES | S:Only shallow <= 1.10x fresh HEAD is a hard gate; full/shallow is informational in both append and churn scenarios because block sharing and the fixed entry index dominate it
 bench-1m.sh[XG6T]: F:Runs the million-entry benchmark: import, commit, edit, diff, gc and verify with time and peak RSS | R:code:crates/odc-testkit/src/bin/gen-entries.rs | A:ODC_BENCH_COUNT measure | S:Work happens under ODC_BENCH_DIR (/tmp/odc-bench) and fixtures are cached, so clear that directory before a run that should measure a cold import
@@ -93,7 +93,7 @@ build-odc-xcframework.sh[OV7S]: F:Packs universal macOS, iOS device and simulato
 build-apple.sh[OV4T]: F:Legacy alias that hands off to the repository-root build-app.sh | R:code:build-app.sh | A:exec build-app.sh | S:Holds no build logic; the root script has it
 oald9_raw.py[XG6T]: F:Converts an OALD9 survey drop, one manifest.tsv plus one HTML file per record, into the raw jsonl that profile_compare --source expects | R:code:profiles/oald9.profile.json | A:manifest.tsv main profile_compare --source @@@LINK= | S:It is the reproducible bridge for re-measuring the OALD9 profile without re-scraping the dictionary, and alias rows are counted rather than dropped
 
-===/Users/dax/codes/odc/spec/testvectors/===
+===/<repository>/spec/testvectors/===
 block_encoding.json[TG6T]: F:Vector for block framing, offsets and payload bytes of a three-record block | R:code:crates/odc-core/tests/vectors.rs | A:raw_block_hex offsets | S:The vector is consumed by tests only; editing it to match a changed encoder removes the independent check it exists for
 block_encoding_edges.json[TG5T]: F:Hand-computed block vector for empty payloads, two records and the trailing offset index | R:code:spec/testvectors/varint_encoding.json | A:raw_block_hex trailing_index_hex | S:Computed from the spec byte rules, not the encoder; if it fails after a code change the encoder, not the vector, is the suspect
 cdc_boundaries.json[TG6L]: F:Pins gear-hash chunk boundaries for 400 synthetic records | R:code:crates/odc-core/src/cdc.rs | A:record_count sizes | S:The gear table is derived from BLAKE3; changing that derivation invalidates every boundary while leaving the rest of the format intact
@@ -103,40 +103,40 @@ payload_encoding.json[TG6T]: F:Vectors of canonical CBOR entry payloads with exp
 varint_encoding.json[TG5T]: F:Hand-computed base-128 encodings for boundary values up to u64::MAX | R:code:crates/odc-core/src/varint.rs | A:value_dec hex length | S:Values above 2^32 are carried as decimal strings because JSON numbers cannot represent them exactly
 signature_ed25519.json[TS8T]: F:Frozen signature test vector: target bytes, digest and Ed25519 signature for cross-implementation checks | R:code:docs/signing.md | A:target_utf8 target_size blake3_hex signature_hex domain_prefix_utf8 | S:The target is the exact 29-byte UTF-8 string in target_utf8, trailing newline included; reproduce blake3_hex under the ODC-SIG-V1 domain prefix before checking signature_hex
 
-===/Users/dax/codes/odc/crates/odc-testkit/===
+===/<repository>/crates/odc-testkit/===
 Cargo.toml[FG4T]: F:Declares the unpublished odc-testkit crate that writes synthetic MDX fixtures | R:code:crates/odc-testkit/src/lib.rs | A:publish flate2 | S:publish = false keeps fixtures out of releases; mdictlib is used only to encode test files, never to parse user data
 
-===/Users/dax/codes/odc/crates/odc-testkit/src/bin/===
+===/<repository>/crates/odc-testkit/src/bin/===
 gen-entries.rs[TQ5T]: F:Writes deterministic synthetic JSONL entries for benchmarks and large tests | R:code:scripts/bench-1m.sh | A:main write_entry --count --seed | S:Same arguments always produce byte-identical output; changing the seed or stride changes every later key and invalidates cached benchmark fixtures
 gen-mdx.rs[TQ5T]: F:Emits an MDX 1.2 or 2.0 fixture through the odc-testkit writers | R:code:crates/odc-testkit/src/lib.rs | A:main write_v1_mdx write_v2_mdx | S:Usage is gen-mdx <1|2> <path>; unknown versions exit 2, and the fixture repeats bravo keys to exercise collision handling
 
-===/Users/dax/codes/odc/crates/odc-testkit/src/===
+===/<repository>/crates/odc-testkit/src/===
 lib.rs[TQ6M]: F:Generates MDX 1.2/2.0 and MDD fixtures in process, with adler32 and UTF-16 helpers | R:code:crates/odc-testkit/src/bin/gen-mdx.rs | A:write_v1_mdx write_v2_mdx write_mdd adler32 | S:Fixtures are generated rather than committed, so changing a writer invalidates vectors produced by the old byte layout
 
-===/Users/dax/codes/odc/apps/apple/ODict/===
+===/<repository>/apps/apple/ODict/===
 ODictApp.swift[EA6T]: F:Declares the single-window SwiftUI app entry for the Apple dictionary client | R:code:apps/apple/ODictKit/Sources/ODictKit/Views/DictionaryRootView.swift | A:@main ODictApp WindowGroup | S:Store restore runs in WindowGroup.task, so the first frame renders from an empty store; code reading store state at init sees no dictionary
 Info.plist[FV4T]: F:Generated bundle metadata for the iOS app: display name, 0.15.0 version, build 16 and the exported .odc document type | R:code:apps/apple/project.yml | A:CFBundleDocumentTypes UTExportedTypeDeclarations CFBundleShortVersionString 16 | S:Regenerated from project.yml; version and document-type edits must go there or the next run reverts them
 
-===/Users/dax/codes/odc/apps/apple/ODict.xcodeproj/===
+===/<repository>/apps/apple/ODict.xcodeproj/===
 project.pbxproj[FV5L]: F:Generated Xcode project wiring the iOS and macOS app targets, the ODictKit package and shared assets | R:code:apps/apple/project.yml | A:PBXProject PBXNativeTarget ODict ODictDesktop | S:XcodeGen regenerates this file from project.yml, so target or build-setting edits made here are lost on the next generation
 
-===/Users/dax/codes/odc/apps/apple/ODict.xcodeproj/project.xcworkspace/===
+===/<repository>/apps/apple/ODict.xcodeproj/project.xcworkspace/===
 contents.xcworkspacedata[FV4T]: F:Declares the single-project Xcode workspace used to open both Apple apps | R:code:apps/apple/ODict.xcodeproj/project.pbxproj | A:Workspace FileRef | S:FileRef location is group-relative, so moving ODict.xcodeproj without updating this file leaves the workspace empty
 
-===/Users/dax/codes/odc/apps/apple/ODictDesktop/===
+===/<repository>/apps/apple/ODictDesktop/===
 Info.plist[FV4T]: F:Generated bundle metadata for the macOS app: display name, 0.15.0 version, build 16, reference category and the exported .odc type | R:code:apps/apple/project.yml | A:CFBundleDocumentTypes UTExportedTypeDeclarations LSApplicationCategoryType 16 | S:Regenerated from project.yml; its Viewer and Owner roles must stay in step with the iOS plist
 ODictDesktop.entitlements[FS6T]: F:Grants the sandboxed macOS app user-selected file read-write access | R:code:apps/apple/project.yml | A:com.apple.security.app-sandbox com.apple.security.files.user-selected.read-write | S:Sandbox stays on; only the picked .mdx grants access, and stylesheets beside it are read through that same grant rather than a broader entitlement
 ODictDesktopApp.swift[EA6T]: F:Entry point for the macOS app: an AppKit delegate buffers Finder open events, restores the store and flushes the session on quit | R:code:apps/apple/ODictKit/Sources/ODictKit/DictionaryStore.swift | A:@main ODictDesktopApp ODictDesktopAppDelegate DesktopWindowStateModifier | S:The delegate queues open URLs until connect registers a handler, because events can arrive before the view exists
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/===
+===/<repository>/apps/apple/ODictKit/===
 Package.swift[FV5T]: F:Declares the ODictCore and ODictKit libraries, the ODCFFI binary target and both XCTest targets for the Apple apps | R:code:scripts/build-odc-xcframework.sh | A:ODictKit ODictCore ODCFFI ODictKitTests ODictCoreTests | S:ODCFFI.xcframework is built by scripts/build-odc-xcframework.sh and gitignored, so a fresh checkout cannot build until that script runs; tests exclude Fixtures
 Package.resolved[FV3T]: F:Pins SwiftPM dependency revisions for ODictKit; CoreXLSX 0.14.2 supplies XLSX parsing | R:code:apps/apple/ODictKit/Package.swift | A:originHash corexlsx 0.14.2 revision | S:Hand-edited pins are reverted by SwiftPM
 
-===/Users/dax/codes/odc/apps/apple/ODict.xcodeproj/xcshareddata/xcschemes/===
+===/<repository>/apps/apple/ODict.xcodeproj/xcshareddata/xcschemes/===
 ODict.xcscheme[FV4T]: F:Shared scheme that builds, tests and launches the iOS ODict target | R:code:apps/apple/project.yml | A:BuildAction TestAction LaunchAction | S:XcodeGen regenerates it; CI picks targets by this scheme name, so renames in project.yml must match
 ODictDesktop.xcscheme[FV4T]: F:Shared scheme that builds, tests and launches the macOS desktop target | R:code:apps/apple/project.yml | A:BuildAction TestAction LaunchAction | S:XcodeGen regenerates it; CI picks targets by this scheme name, so renames in project.yml must match
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Sources/ODictKit/===
+===/<repository>/apps/apple/ODictKit/Sources/ODictKit/===
 DictionaryStore.swift[DB8L]: F:Observable store owning open dictionaries, search, entry sections, history, bookmarks, library items and the MDX import with its staged profile | R:code:apps/apple/ODictKit/Sources/ODictKit/ReaderStore.swift, code:apps/apple/ODictKit/Sources/ODictKit/MDXImport.swift, code:apps/apple/ODictKit/Sources/ODictKit/Views/DictionaryRootView.swift | A:DictionaryStore openDocument importMDX pendingImportProfileURL importSummaryIsWarning restore | S:pendingImportProfileURL is staged before the MDX picker and cleared when the import starts or the picker is cancelled, so a profile never rides into a later import; importSummaryIsWarning mirrors report.contract?.isWarning
 DocumentLibrary.swift[DB6T]: F:Copies a picked .odc file or repository directory into the sandbox library as a fresh UUID entry | R:code:apps/apple/ODictKit/Sources/ODictKit/LibraryStore.swift | A:DocumentLibraryError copyFailed | S:The original is copied before opening, so edits never touch the user's file and deleting the source afterwards is safe
 LibraryStore.swift[PD7L]: F:Persists library.json of imported copies, reconciles it with the folder, deduplicates sources, adopts orphans and migrates copies | R:code:apps/apple/ODictKit/Sources/ODictKit/DocumentLibrary.swift | A:LibraryStore LibraryItem LibraryState LibraryDeduplicationReport adoptableCopies | S:A file that cannot be decoded is moved to a .bak copy instead of overwritten, and unknown copies are re-adopted, so startup must never delete an .odc it does not recognise
@@ -150,7 +150,7 @@ SessionStore.swift[PD6S]: F:Persists and restores the reader session (dictionary
 WordbookPresentation.swift[DD6S]: F:Builds the word book's filtered and sorted row list | R:code:apps/apple/ODictKit/Sources/ODictKit/ReaderStore.swift | A:WordbookSort WordbookFilter WordbookPresentation | S:Bookmarks and history are merged by dictionaryID and key before filtering; alphabetical order uses localizedStandardCompare
 Exports.swift[LG4T]: F:Re-exports the UI-free ODictCore so callers can keep importing ODictKit alone | R:code:apps/apple/ODictKit/Sources/ODictCore/Models.swift | A:@_exported import ODictCore | S:Everything public in ODictCore becomes visible through ODictKit; removing this line breaks apps importing only ODictKit
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Sources/ODictKit/Editing/===
+===/<repository>/apps/apple/ODictKit/Sources/ODictKit/Editing/===
 CSVImportModel.swift[DB5M]: F:Editing model that maps CSV columns onto entry fields and imports rows with per-row issues | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/CSVTable.swift | A:CSVImportModel CSVColumnMapping CSVImportReport | S:Import is all-or-nothing per valid key; rows whose key column is unmapped are reported instead of silently merged
 CSVTable.swift[KD6M]: F:RFC 4180 parser plus column mapping and import planning that group CSV rows into entries with per-row issues | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/CSVImportModel.swift | A:CSVTable CSVColumnMapping CSVImportPlan CSVRowIssue | S:Rows sharing a key become one entry with one definition per row, so duplicate keys merge instead of overwriting; row counts must come from parsed rows, never from line splitting
 DictionaryEditorModel.swift[DB6L]: F:Bindable editor state for the macOS window: paged browsing, search, the entry form, field diff and the save/commit/discard lifecycle | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/ODCEditing.swift | A:DictionaryEditorModel EntryEditorForm DefinitionForm save commit discard | S:Save refuses a key different from the selection, so a rename needs a re-import; the model edits through the ODCEditing protocol, which is how tests inject a fake repository
@@ -163,7 +163,7 @@ ODCHTMLProcessing.swift[CE3T]: F:Connects the editor HTML check and repair actio
 WorkingChangesModel.swift[AU5M]: F:View model for the changes panel: working status, per-key field diff, commit message and discard | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/DictionaryEditorModel.swift | A:WorkingChangesModel status diff commitMessage discard | S:Commit is disabled with no changes and while a commit is in flight
 XLSXTable.swift[DB4S]: F:Reads the first non-empty XLSX worksheet through CoreXLSX and feeds the existing CSV mapping pipeline | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/CSVTable.swift | A:XLSXTable CoreXLSX first worksheet | S:Only the first non-empty sheet is read; formulas use cached values
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Sources/ODictKit/Views/===
+===/<repository>/apps/apple/ODictKit/Sources/ODictKit/Views/===
 DictionaryRootView.swift[AU7M]: F:Root scene shared by both apps: search list, detail pane and sheets for the library, wordbook, import summary and trust prompts | R:code:apps/apple/ODictKit/Sources/ODictKit/DictionaryStore.swift, code:apps/apple/ODictKit/Sources/ODictKit/Views/LibraryStartActionsView.swift | A:DictionaryRootView NavigationSplitView NavigationStack phonePath fileImporter | S:Every fileImporter outcome that is not a picked file clears pendingImportProfileURL; compact width mirrors store.selectedKey into phonePath, so both paths must share one selected key
 EmptyStateView.swift[AU4T]: F:Pre-dictionary screen with the library list and an Open button | R:code:apps/apple/ODictKit/Sources/ODictKit/Views/LibraryListView.swift | A:EmptyStateView | S:Copy differs by platform because only macOS imports .mdx; iOS is read-only and must not offer a conversion that cannot run
 EntryDetailView.swift[AU7L]: F:Renders the selection as one web page per open dictionary, with per-section link overrides and a structured fallback | R:code:apps/apple/ODictKit/Sources/ODictKit/Views/HTMLRenderView.swift | A:EntryDetailView overrides renderFailure PageCache | S:Following a link changes only that dictionary's section, so overrides are keyed by dictionaryID; a render that reported zero visible characters falls back instead of leaving a blank page
@@ -177,13 +177,13 @@ WordbookView.swift[AU5S]: F:Sheet listing bookmarked and recently looked-up entr
 ImportSummaryView.swift[AU4T]: F:Bottom banner reporting a finished MDX conversion, with a warning variant when the profile covered too little | R:code:apps/apple/ODictKit/Sources/ODictKit/Views/DictionaryRootView.swift | A:ImportSummaryView | S:isWarning only swaps the icon and tint; the import already succeeded
 LibraryStartActionsView.swift[AU3T]: F:First-run buttons for new dictionary, sample and open, whose open menu stages an adaption profile before the MDX picker opens | R:code:apps/apple/ODictKit/Sources/ODictKit/DictionaryStore.swift, code:apps/apple/ODictKit/Sources/ODictKit/Views/DictionaryRootView.swift | A:LibraryStartActionsView new sample open | S:Plain import clears pendingImportProfileURL first
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Sources/ODictKit/Views/Editor/===
+===/<repository>/apps/apple/ODictKit/Sources/ODictKit/Views/Editor/===
 CSVImportSheet.swift[AU6M]: F:macOS sheet that picks a CSV, previews the column mapping and imports rows | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/CSVImportModel.swift | A:CSVImportSheet | S:macOS only; changing the mapping rebuilds the import plan, so Preview must finish before Import is meaningful
 EditorWindowView.swift[AU7L]: F:Separate macOS window hosting the entry editor, CSV import, field diff, commit and discard sheets and the publish flow | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/DictionaryEditorModel.swift | A:EditorWindowView EntryRowView EntryFormView DiffPane CommitSheet | S:The window only borrows the store's editing handle; the model is rebuilt when activeDictionaryID changes, so switching dictionaries discards unsaved form state
 CSVDuplicatePolicySheet.swift[AU3T]: F:Prompt that shows duplicate counts and lets the user choose skip, overwrite or merge and remember it | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/CSVDuplicatePolicy.swift | A:CSVDuplicatePolicySheet skip overwrite merge remember | S:cancel aborts without writing
 ChangesSheet.swift[AU5M]: F:Sheet listing added, modified and deleted entries with field-level diffs, commit and discard actions | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/WorkingChangesModel.swift | A:ChangesSheet Added Modified Deleted diff commit discard | S:An empty working set shows a hint, not a commit button
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Tests/ODictKitTests/===
+===/<repository>/apps/apple/ODictKit/Tests/ODictKitTests/===
 CSVImportTests.swift[TQ6S]: F:Covers CSV parsing and the CSV import plan, including quoted fields and BOM handling | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/CSVTable.swift | A:CSVParsingTests | S:Uses FakeEditing and temporary directories, so no test needs a real dictionary repository
 DictionaryEditorModelTests.swift[TB6L]: F:Swift Testing cover for the editor model: paging, search, selection, form validation, save, commit and discard | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/DictionaryEditorModel.swift | A:DictionaryEditorModelTests FakeEditing | S:Drives the model through FakeEditing, so assertions describe the model rather than the core and must not encode core error strings
 DictionaryLibraryTests.swift[TQ6M]: F:Covers library listing, opening and removal against fixture copies | R:code:apps/apple/ODictKit/Sources/ODictKit/DocumentLibrary.swift | A:DictionaryLibraryTests | S:Fixtures are copied into a temporary directory per test; asserting on the fixture path itself would make the test order-dependent
@@ -225,39 +225,39 @@ OnboardingTests.swift[TS4S]: F:Tests creating an empty dictionary, building the 
 WorkingChangesModelTests.swift[TS4S]: F:Tests change counts, diff formatting, default commit messages and external-update states | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/WorkingChangesModel.swift | A:WorkingChangesModelTests status diff commitMessage | S:Assertions pin the panel order Added, Modified, Deleted
 XLSXImportTests.swift[TS4S]: F:Tests XLSX workbook import through the CSV mapping pipeline, including the corrupt fixture | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/XLSXTable.swift | A:XLSXImportTests workbook mapping broken.xlsx | S:Only the first non-empty worksheet is imported
 
-===/Users/dax/codes/odc/apps/apple/===
+===/<repository>/apps/apple/===
 README.md[SG6M]: F:Explains prerequisites, build and install steps, layout, opening, signed imports, MDX import and publishing | R:code:apps/apple/project.yml | A:Prerequisites Build Install Layout Signed imports 发布 | S:Both apps read only .odc; MDX imports become editable repositories, standalone packs stay read-only until converted; install is macOS-only
 project.yml[FV6S]: F:XcodeGen spec that generates the project, schemes, both Info.plists, bundle settings and the version and build numbers | R:code:apps/apple/ODictKit/Package.swift, code:apps/apple/ODictKit/Tests/ODictKitTests/ReleaseImportTests.swift | A:targets schemes settings properties | S:Single source of truth for versions; both targets declare CFBundleShortVersionString 0.15.0 and must be bumped together with Cargo.toml and ReleaseImportTests
 
-===/Users/dax/codes/odc/crates/odc-ffi/===
+===/<repository>/crates/odc-ffi/===
 Cargo.toml[FV5T]: F:Declares the odc_ffi crate and its static, dynamic and rlib outputs | R:code:crates/odc-ffi/src/lib.rs | A:crate-type staticlib cdylib rlib | S:The staticlib and cdylib outputs are what the Apple XCFramework packs; changing crate-type breaks the framework build
 README.md[SG5S]: F:Documents the C ABI shape, error convention and threading rules of the FFI layer | R:code:crates/odc-ffi/include/odc.h | A:odc_repo_open odc_string_free | S:The handle is single-threaded; the Swift wrapper serialises calls, and parallel searches on one handle are undefined
 
-===/Users/dax/codes/odc/crates/odc-ffi/include/===
+===/<repository>/crates/odc-ffi/include/===
 module.modulemap[FV4T]: F:Maps odc.h into the ODCFFI Clang module imported by Swift | R:code:crates/odc-ffi/include/odc.h | A:module ODCFFI | S:Umbrella header must stay odc.h; renaming it silently breaks the Swift import that the whole Apple stack depends on
 odc.h[IG7L]: F:Public C ABI: repositories, search, entries, link resolution, resources, editing, MDX import with options, profile or progress, signing, publish and trust | R:code:crates/odc-ffi/src/lib.rs, code:crates/odc-ffi/src/mdx_dir.rs | A:odc_import_mdx_to_odc_with_profile odc_import_mdx_to_odc_with_profile_progress odc_import_mdx_to_repo_with_profile_progress odc_string_free odc_publish | S:Every char* is freed with odc_string_free; options_json caps max_record_bytes at 16 MiB; profile_path is NULL or a *.profile.json path; _progress variants accept a NULL callback
 
-===/Users/dax/codes/odc/crates/odc-ffi/src/===
+===/<repository>/crates/odc-ffi/src/===
 lib.rs[IG8L]: F:Implements the C ABI over odc-core: JSON marshalling, signing, publish and trust calls, profile-backed MDX import and progress, and error strings | R:code:crates/odc-ffi/include/odc.h, code:crates/odc-ffi/src/mdx_dir.rs | A:odc_import_mdx_to_odc_with_profile odc_import_mdx_to_odc_with_profile_progress profile_arg odc_string_free | S:with_profile delegates to with_profile_progress with a NULL callback and with_mdd delegates with a NULL profile, so the variants cannot drift; profile_arg is pub(crate) so mdx_dir reuses the same parser; the stale report pointer is cleared before each import
 mdx_dir.rs[IG7M]: F:C ABI wrappers that import MDX into an editable directory repository or copy a pack into one, with or without a profile | R:code:crates/odc-ffi/src/lib.rs | A:odc_import_mdx_to_repo_with_mdd_progress odc_import_mdx_to_repo_with_options odc_import_mdx_to_repo_with_profile_progress odc_copy_pack_to_repo | S:Reports mirror the pack import JSON plus repo_path, commit and is_directory, and the options variant also carries skipped_oversized_samples; failures leave no half-written repository
 
-===/Users/dax/codes/odc/apps/apple/Shared/Assets.xcassets/AppIcon.appiconset/===
+===/<repository>/apps/apple/Shared/Assets.xcassets/AppIcon.appiconset/===
 Contents.json[FV3T]: F:Asset catalog manifest for the universal iOS app icon | R:code:apps/apple/Shared/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png | A:AppIcon | S:Names must match the PNGs beside it
 
-===/Users/dax/codes/odc/apps/apple/Shared/Assets.xcassets/AppIconDesktop.appiconset/===
+===/<repository>/apps/apple/Shared/Assets.xcassets/AppIconDesktop.appiconset/===
 Contents.json[FV3T]: F:Asset catalog manifest for the macOS desktop app icon | R:code:apps/apple/Shared/Assets.xcassets/AppIconDesktop.appiconset/icon_1024.png | A:AppIconDesktop | S:Sizes missing here are never packaged
 
-===/Users/dax/codes/odc/apps/apple/Shared/Assets.xcassets/===
+===/<repository>/apps/apple/Shared/Assets.xcassets/===
 Contents.json[FV3T]: F:Root manifest that turns the shared folder into an asset catalog | R:code:apps/apple/Shared/Assets.xcassets/AppIcon.appiconset/Contents.json | A:Assets | S:The info block marks the folder a catalog
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Sources/ODictCore/===
+===/<repository>/apps/apple/ODictKit/Sources/ODictCore/===
 EntryHTML.swift[KU7L]: F:Builds the reader's HTML from an entry body and its styles, sanitises markup and renders the multi-dictionary page with per-section shadow roots | R:code:apps/apple/ODictKit/Sources/ODictCore/ODCResource.swift | A:EntryHTML document sanitized rewriteResources inlineStylesheets page entryTarget | S:Scripts and on* handlers are stripped before linking; entry CSS is scoped by rewriting html to :host and body to .odc-body, so one dictionary's CSS cannot reach another
 Models.swift[DD8M]: F:Value types shared by reader and editor: search hits, definitions, entries, JSON payloads, working-set status and diff results | R:code:apps/apple/ODictKit/Sources/ODictCore/ODCFFI.swift | A:SearchHit DictionaryEntry Definition JSONValue WorkingStatus EntryDiff | S:extra holds payload fields this client does not model, so the editor must pass the original extra back or those fields are dropped on save
 ODCFFI.swift[IB8L]: F:Swift wrapper over the odc-ffi C ABI: open, prefix and substring search, entries, link resolution, resources, working-set edits, diff and commit | R:code:crates/odc-ffi/include/odc.h | A:OdcDictionary OdcError EntryLinkResult RepoHandle resource upsert commit | S:An OdcRepo handle is not thread safe; OdcDictionary is @MainActor precisely so every C call stays on one thread, and moving it off the main actor is a data race
 ODCResource.swift[IU6S]: F:Pure string rules for the odc-resource scheme: MIME types, key normalisation, relative-URL routing and section-prefixed resource addresses | R:code:apps/apple/ODictKit/Sources/ODictCore/EntryHTML.swift | A:ODCResource scheme mimeType normalizedKey url(for:) address(from:) | S:Only relative references are routed; http, https, data, mailto, tel and javascript URLs and fragments are left to WebKit, never sent to the repository
 ODCHTML.swift[CE3T]: F:Swift wrapper over the C HTML processor: exposes check/format modes, decodes diagnostics and returns repaired HTML | R:code:crates/odc-ffi/src/lib.rs | A:HtmlCheckMode HtmlDiagnostic OdcHTML.process odc_html_process_json | S:check is read-only; only format repairs bytes
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Sources/ODictKit/Publishing/===
+===/<repository>/apps/apple/ODictKit/Sources/ODictKit/Publishing/===
 ODCPublishing.swift[IB7M]: F:Swift surface over ODCFFI signing, trust, publish, verify, sign-file and signed-patch calls, each opening its own short-lived handle | R:code:crates/odc-ffi/include/odc.h | A:ODCPublishing generateKeypair publishers trustAdd publish verifyRelease applySignedPatch | S:Each call opens its own repository handle; that is safe only because SQLite runs in WAL mode with a busy timeout, so a second short-lived connection is expected
 PublishHistoryStore.swift[PD6T]: F:Remembers the last successful publish per library (head, label, time) in UserDefaults | R:code:apps/apple/ODictKit/Sources/ODictKit/Publishing/PublishModel.swift | A:PublishRecord PublishHistoryStore keyPrefix | S:Records are keyed by the library UUID and hold no secrets; a stale record would make an incremental patch target the wrong base, so deleting a library clears it
 PublishModel.swift[AB6S]: F:State behind the macOS publish sheet: validation, keychain lookup, the FFI publish call and the last release record | R:code:apps/apple/ODictKit/Sources/ODictKit/Publishing/ODCPublishing.swift | A:PublishModel Phase publish canIncludePatch defaultLabel | S:Patching is offered only after a recorded publish, and its base is that record's head; validation failures return before any repository call
@@ -267,31 +267,31 @@ PublisherSettingsModel.swift[AI5S]: F:State behind the publisher settings screen
 ReleaseImport.swift[IS7M]: F:Verifies release sidecars, decides trust against the repository publisher list, applies signed patches and carries pending trust and unsigned-update requests | R:code:apps/apple/ODictKit/Sources/ODictKit/Publishing/ReleaseModels.swift | A:SignatureVerification TrustDecision ReleaseSidecar LibrarySignatureInfo PendingTrustRequest | S:A valid signature from an unknown key is unknownPublisher, not trusted; firstTrust is returned only when the publisher store is empty, so an empty store never silently trusts
 ReleaseModels.swift[DS6M]: F:Decodable rows for publishers, release artifacts and publish or verification reports, with display helpers | R:code:apps/apple/ODictKit/Sources/ODictKit/Publishing/ODCPublishing.swift | A:Publisher PublisherSource ReleaseArtifact PublishReport ReleaseVerifyReport | S:An unrecognised publisher source decodes to unknown and is encoded back verbatim, so a newer value must not be treated as manual or tofu
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Sources/ODictKit/Views/Publishing/===
+===/<repository>/apps/apple/ODictKit/Sources/ODictKit/Views/Publishing/===
 PublishSheet.swift[AU6M]: F:Publish wizard sheet: label, notes, output directory, patch toggle, failure retry and the success report | R:code:apps/apple/ODictKit/Sources/ODictKit/Publishing/PublishModel.swift | A:PublishSheet successView chooseOutputDirectory | S:The sheet stays open on failure so the label or output directory can be fixed and retried; it switches to the report view only after success
 PublisherSettingsView.swift[AU5S]: F:Publisher keypair screen: generate, import, copy the public key, show the fingerprint and confirm removal or replacement | R:code:apps/apple/ODictKit/Sources/ODictKit/Publishing/PublisherSettingsModel.swift | A:PublisherSettingsView handleImport copy isReplacing | S:Replacing a key warns that artifacts signed with the old key no longer match the identity; removing it leaves published releases and trust records untouched
 TrustListView.swift[AU5S]: F:Trusted publisher list for one repository: show source and fingerprint, add a key by hand and remove one | R:code:apps/apple/ODictKit/Sources/ODictKit/Publishing/ReleaseModels.swift | A:TrustListView newKey newName pendingRemoval | S:The repository is opened per call, so the sheet never holds a handle that could outlive the editor window
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Tests/ODictCoreTests/===
+===/<repository>/apps/apple/ODictKit/Tests/ODictCoreTests/===
 ODictCoreStandaloneTests.swift[TB6T]: F:Proves the ODictCore binding stands alone by importing only that module against a copied demo repository | R:code:apps/apple/ODictKit/Sources/ODictCore/ODCFFI.swift | A:ODictCoreStandaloneTests demoRepository | S:Imports only ODictCore on purpose; reusing the ODictKit fixture keeps one committed database instead of a second copy
 ODCHTMLTests.swift[TQ4T]: F:Tests ODCHTML check and format modes, diagnostics and UTF-8 rejection | R:code:apps/apple/ODictKit/Sources/ODictCore/ODCHTML.swift | A:ODCHTMLTests check format diagnostics | S:Assertions cover script removal and invalid UTF-8
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Sources/ODictKit/Onboarding/===
+===/<repository>/apps/apple/ODictKit/Sources/ODictKit/Onboarding/===
 LibraryStartMenu.swift[AU3T]: F:Defines the first-run choices: new empty dictionary, sample dictionary or open an existing library | R:code:apps/apple/ODictKit/Sources/ODictKit/Views/EmptyStateView.swift | A:LibraryStartMenu new sample open | S:creation must fail loudly, not half-open
 SampleDictionary.swift[DB3S]: F:Builds a ten-entry demo dictionary with parts of speech, examples and one HTML definition | R:code:apps/apple/ODictKit/Sources/ODictKit/Onboarding/LibraryStartMenu.swift | A:SampleDictionary ten entries apple HTML | S:entries commit before the window opens
 
-===/Users/dax/codes/odc/apps/apple/ODictKit/Tests/ODictKitTests/Fixtures/===
+===/<repository>/apps/apple/ODictKit/Tests/ODictKitTests/Fixtures/===
 broken.xlsx[TQ2T]: F:Binary fixture with an invalid XLSX payload used to assert readable import errors | R:code:apps/apple/ODictKit/Sources/ODictKit/Editing/XLSXTable.swift | A:broken.xlsx invalid XLSX | S:A real corrupt archive, not a stubbed error
 
-===/Users/dax/codes/odc/assets/===
+===/<repository>/assets/===
 odc.css[FU6L]: F:Styles the normalised entry body: reading column, headword and phonetic fallback stacks, sense and example layout, plus dark, narrow and print variants | R:code:docs/odc-html-spec.md | A:.odc-entry .odc-hw .odc-phon .odc-hw-alt .odc-entry--raw --odc-font-text --odc-font-ipa | S:Only .odc-* classes are styled and no web font, image or @import is allowed, so a rule that keeps a source class silently loses its appearance
 
-===/Users/dax/codes/odc/crates/odc-core/src/adapters/===
+===/<repository>/crates/odc-core/src/adapters/===
 ldoce6.rs[ID7L]: F:LDOCE6 adapter: probes entryhead, sensenum and def classes, rebuilds the block skeleton from source nesting and maps headword, sense and crossref markup | R:code:crates/odc-core/src/adapters/mod.rs | A:Ldoce6 SLUG probe map_unguarded Builder entry_slug resource_key redirect_target | S:The source leaks span.entryhead across the whole entry, so the skeleton is rebuilt rather than trusted and an unresolved link is reported, never invented
 mod.rs[IG6M]: F:Adapter contract: ParseContext, Probe with Reason, the Adapter trait for dict, probe, parse, resolve and styles, the section-6 raw fallback and slot counting | R:code:crates/odc-core/src/adapters/ldoce6.rs | A:Adapter ParseContext Probe Reason raw_fallback escape_attr P0_SLOTS SlotCounts | S:A fragment no adapter claims must come back through raw_fallback with its reason, so dropping it silently would lose content the spec keeps verbatim
 tokens.rs[KG6S]: F:Minimal HTML tokeniser shared by the adapters and the slot counter, yielding start and end tags with attributes in source order plus verbatim text runs | R:code:crates/odc-core/src/adapters/ldoce6.rs | A:Tok tokenize find_tag_end parse_tag attr has_class VOID | S:Input is always sanitiser output, so entities are not decoded and raw-text elements beyond script and style are not handled
 
-===/Users/dax/codes/odc/crates/odc-core/src/presentation/===
+===/<repository>/crates/odc-core/src/presentation/===
 anchors.rs[EU6M]: F:Assigns P6 anchors: data-odc-n, data-odc-label, data-odc-scope and a stable id for every position block, sense and subsense, then rewrites internal links | R:code:crates/odc-core/src/presentation/mod.rs | A:assign alias AnchorSite strip_resolved_anchors is_resolved_anchor | S:An anchor that resolves to nothing stays as it is and is reported, because inventing an id would change the P6 contract
 check.rs[EU6S]: F:Runs the presentation self-check over a finished document and returns named failures with the import notes that produced them | R:code:crates/odc-core/src/presentation/mod.rs | A:CheckItem CheckReport run ok failures entry_roots unique_ids no_source_classes | S:Checks run after every layout pass, so a failure names the broken contract rather than the rule that produced the markup
 chrome.rs[EU6M]: F:Builds the P2, P3 and P4 chrome for every entry: header, reference bar and entry menu, grouping ref blocks by title and keeping the source caption as the label | R:code:crates/odc-core/src/presentation/mod.rs | A:assemble build_bar Group describe_block adjacent_caption ref_rank odc-ref-caption | S:Grouping, order and the details/summary markup are engine decisions no rule pack can change, and the label is the profile caption, never engine text
@@ -302,7 +302,7 @@ order.rs[EU7L]: F:P1: arranges an entry's blocks, lifting sections out of generi
 resource.rs[EU6S]: F:P7: resolves a source resource reference, mapping pack-owned sound and asset paths to odc-resource URIs and passing foreign schemes through | R:code:crates/odc-core/src/presentation/derive.rs | A:Resolved odc-resource:// sound:// is_resource | S:Resolution is scheme based and dictionary agnostic, so the engine never asks which dictionary a fragment came from
 state.rs[EU5S]: F:Strips runtime state classes and attributes from L1 so a cached or reopened page cannot show another entry's active or hidden state | R:code:crates/odc-core/src/presentation/mod.rs | A:strip drop_state_attrs drop_state_classes is-active is_state | S:Only the state whitelist is removed; ordinary attributes and data-odc slots survive, and a state-only class disappears instead of going empty
 
-===/Users/dax/codes/odc/crates/odc-core/src/profile/===
+===/<repository>/crates/odc-core/src/profile/===
 contract.rs[DC8L]: F:D1 ruler comparing an L1 fragment with its source on token bag, in-block order, block structure and cleanliness, plus the JSON summary used in import reports | R:code:crates/odc-core/src/profile/verify.rs, code:crates/odc-core/src/profile/mod.rs | A:bag order clean coverage ContractSummary to_json | S:Word cuts differ by tree: inline never splits, block and chrome always do, so Run and Node readings are both judged and either pass wins; a sense leading the entry before the first position block is allowed, senses after it must nest. A raw fallback passes the four checks by construction, so unadapted records stay out of the rates while ok() keeps its four-check meaning; an empty run has coverage 0.0, so a strict gate fails instead of passing on nothing. to_json emits coverage as a 0-1 fraction while render_line prints a percentage
 exec.rs[DC8L]: F:Deterministic operator executor: runs a profile's rules in fixed stage order, mutates only what a rule declares and flags P0 misses via Rule::is_p0 | R:code:crates/odc-core/src/profile/schema.rs, code:crates/odc-core/src/profile/mod.rs | A:apply ParseContext capture presentation::apply stats is_p0 | S:The executor never guesses: every mutation comes from a rule and stage order is fixed, so identical input must produce identical bytes. P0 misses are counted only for rules that emit a P0 slot, against their declared cardinality.min, which parsing already guarantees.
 mod.rs[DC6S]: F:Parses odc.profile packs, exposes ProfileError including MissingCardinality, picks schema, exec and verify modules | R:code:crates/odc-core/src/profile/schema.rs, code:crates/odc-core/src/profile/exec.rs, code:crates/odc-core/src/profile/contract.rs | A:Profile ProfileError MissingCardinality schema exec verify | S:A profile is data, not code; the modules interpret only declared operators. MissingCardinality names the rule and P0 slots, raised at parse time so a bad pack never reaches the executor.
@@ -310,7 +310,7 @@ schema.rs[DC8L]: F:Serde model and validation for odc.profile/v0: header, dictio
 selector.rs[DC6L]: F:Implements the CSS subset a profile may use: tag, class, id and attribute selectors with descendant combinators and nothing else | R:code:crates/odc-core/src/profile/exec.rs | A:SelectorList SelectorError is_element element_name attr class_list text_content | S:Unsupported syntax must raise SelectorError instead of being approximated, so a profile cannot silently match the wrong nodes
 verify.rs[DC5S]: F:Source-contract checks over an L1 fragment: text and word fidelity, slot counts and re-run idempotence | R:code:crates/odc-core/src/profile/contract.rs | A:words text_fidelity word_fidelity slot_counts idempotent | S:Idempotence re-runs the same profile over its own output, so a rule that keeps rewriting its result fails here instead of in a manual diff
 
-===/Users/dax/codes/odc/profiles/===
+===/<repository>/profiles/===
 ldoce6.profile.json[FC8L]: F:LDOCE6++ En-Cn profile: 47 human-authored rules mapping entryhead, sense, example and refbar markup to the odc-* L1 vocabulary | R:code:crates/odc-core/src/profile/exec.rs | A:ldoce6encn.en human temperature provenance rules | S:Rules are hand-written at temperature 0 from frozen samples, so a rule without a sample cannot be traced; every P0 rule declares cardinality.min because an omitted one silently disables the unadapted check.
 mwaled.profile.json[FC6M]: F:MWALED profile: 21 rules for headword, sense and example blocks where senses are flat siblings in one wrapper | R:code:crates/odc-core/src/profile/exec.rs | A:mwaled.en fingerprint coverage rules | S:The fingerprint and coverage block pin the sample set the rules came from, so editing rules without updating them makes provenance stale. P0 rules declare cardinality.min explicitly.
 oald9.profile.json[FC7L]: F:OALD9 profile: 40 rules pulling senses from the long ol wrapper and adding reference bar and position blocks | R:code:crates/odc-core/src/profile/exec.rs | A:oald9.en odc-pos odc-pos-block rules | S:OALD9 ships no position containers, so the order pass decides block order and a rule adding containers would fight it; every P0 rule declares cardinality.min.
