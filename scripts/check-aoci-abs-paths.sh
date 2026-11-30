@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 #
-# check-aoci-abs-paths.sh — AOCI 认知索引「机器绝对路径」守卫
+# check-aoci-abs-paths.sh — AOCI 认知索引结构位守卫（段根 / 身份引用）
 #
-# 根因：索引曾在一台机器的隔离 worktree 里生成，目录段标题把段根写死成生成机的
-#     ===/Users/<user>/codes/<repo>/.worktrees/<name>/SomeDir/===
-# 绝对路径；worktree 一删，索引里所有段根就指向不存在的路径，检索结果与磁盘对不上。
-# 修法：在索引所属仓库根跑 `aoci index relocate`，把段根统一改写为中性根：
-#     ===/<repository>/SomeDir/===
-# 本脚本守这条线：以后任何人把机器绝对路径写回索引，本地 preflight 与 CI 立刻红。
+# 根因：AOCI 索引若在隔离 worktree 里生成，目录段标题会把段根写死成生成机的
+# 绝对路径，例如 ===/Users/<user>/codes/<repo>/.worktrees/<wt>/Sources/===。
+# 那个 worktree 一删，索引里所有段根都指向不存在的路径，检索结果与磁盘对不上。
+# 唯一修法是在索引所属仓库根执行：aoci index relocate
+#          → 段根统一改写为中性根 ===/<repository>/...
+#
+# 守卫范围（只查结构位，避免叙述性正文里的路径示例被误判）：
+#   1) 段标题行（^===）：必须是 ===/<repository>/...，不得含机器绝对路径；
+#   2) R 身份引用：不得以 / 开头，必须是 code:<仓库相对路径>。
+#   叙述性字段（F/A/S）里引用 /tmp/... 或 /Users/<user>/ 这类示例不视为违规。
 #
 # 用法：
 #   scripts/check-aoci-abs-paths.sh              # 仓库根 = git rev-parse --show-toplevel
-#   scripts/check-aoci-abs-paths.sh --repo DIR   # 显式指定仓库根（测试用）
-#
-# 检查对象（存在才查）：aoci.txt、aoci.meta.txt、aoci.code.txt
-#   1) 机器绝对路径：/Users/ /home/ /private/ /Volumes/ /tmp/ 以及 Windows 盘符 X:\
-#   2) 段标题行（以 === 开头）必须是 ===/<repository>/... 的中性形式
+#   scripts/check-aoci-abs-paths.sh --repo DIR   # 指定仓库根（测试用）
 #
 # 退出码：0 = 干净（或没有 aoci.txt，跳过）；1 = 命中；2 = 用法错误
 # 只读：不修改任何索引文件。
@@ -24,7 +24,7 @@ set -euo pipefail
 REPO_ROOT=""
 
 usage() {
-  sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 while [ $# -gt 0 ]; do
@@ -65,29 +65,30 @@ fi
 
 FILES=()
 for name in aoci.txt aoci.meta.txt aoci.code.txt; do
-  if [ -f "$REPO_ROOT/$name" ]; then
-    FILES+=("$REPO_ROOT/$name")
-  fi
+  [ -f "$REPO_ROOT/$name" ] && FILES+=("$REPO_ROOT/$name")
 done
 
-# 机器绝对路径（词边界收窄：避免把 https://example.com/home/ 这类 URL 误判成机器路径）
-ABS_RE='(^|[^[:alnum:]._-])(/Users/|/home/|/private/|/Volumes/|/tmp/)'
-WIN_RE='(^|[^[:alnum:]])[A-Za-z]:\\'
-# 段标题合法前缀：grep -n 的 "行号:" 之后必须紧跟中性根
+# 段标题合法前缀（grep -n 的 "行号:" 之后必须紧跟中性根）
 HEADER_OK_RE='^[0-9]+:===/<repository>/'
+# 段标题里出现的机器绝对路径
+ABS_PATH_RE='(^|[^[:alnum:]._-])(/Users/|/home/|/private/|/Volumes/|/tmp/|[A-Za-z]:\\\\)'
+# R 身份引用以 / 开头，或 code: 后面直接跟机器绝对路径
+ABS_REF_RE='(code:/(Users|home|private|Volumes|tmp)/)|((^|[|[:space:]])R:[[:space:]]*/)'
 
 tmp="$(mktemp "${TMPDIR:-/tmp}/aoci-abs-paths.XXXXXX")"
 trap 'rm -f "$tmp"' EXIT
 
 for f in "${FILES[@]}"; do
-  # 1) 机器绝对路径
-  grep -nE "$ABS_RE|$WIN_RE" "$f" | sed "s|^|$f:|" >> "$tmp" || true
-  # 2) 段标题必须是中性根 ===/<repository>/...
+  # 1) 段标题必须使用中性根
   grep -nE '^===' "$f" | grep -vE "$HEADER_OK_RE" | sed "s|^|$f:|" >> "$tmp" || true
+  # 2) 段标题不得含机器绝对路径
+  grep -nE '^===' "$f" | grep -E "$ABS_PATH_RE" | sed "s|^|$f:|" >> "$tmp" || true
+  # 3) R 身份引用不得为绝对路径
+  grep -nE "$ABS_REF_RE" "$f" | sed "s|^|$f:|" >> "$tmp" || true
 done
 
 if [ -s "$tmp" ]; then
-  echo "❌ AOCI 索引里发现机器绝对路径 / 非中性段根：" >&2
+  echo "❌ AOCI 索引结构位命中的绝对路径 / 非中性段根：" >&2
   awk '!seen[$0]++ { print "  " $0 }' "$tmp" >&2
   cat >&2 <<'HINT'
 
@@ -99,5 +100,5 @@ HINT
   exit 1
 fi
 
-echo "✅ AOCI 索引无机器绝对路径"
+echo "✅ AOCI 索引结构位干净（段根中性、R 引用相对）"
 exit 0
