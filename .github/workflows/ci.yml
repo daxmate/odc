@@ -61,6 +61,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+      - name: AOCI index hygiene (no machine absolute paths)
+        run: bash scripts/check-aoci-abs-paths.sh
       - uses: dtolnay/rust-toolchain@stable
         with:
           # Every target scripts/build-odc-xcframework.sh builds.
