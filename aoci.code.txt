@@ -17,7 +17,7 @@ rust-toolchain.toml[FG5T]: F:Requests the stable toolchain with rustfmt and clip
 build-app.sh[OV5T]: F:Compatibility alias that forwards to scripts/build-app.sh with the same arguments | R:code:scripts/build-app.sh | A:exec scripts/build-app.sh | S:Kept only for old callers; the real logic lives in scripts, so new options belong there or they will not reach this entry
 
 ===/<repository>/.github/workflows/===
-ci.yml[OV7T]: F:Runs fmt, clippy, tests, docs, Apple framework/Swift and dependency-policy gates | R:code:deny.toml | A:jobs test apple deny | S:The apple job builds the XCFramework before Xcode; skipping it lets UI-only changes pass while the FFI link is broken
+ci.yml[OV7T]: F:Runs AOCI index guard, fmt, clippy, tests, docs, Apple framework/Swift and dependency-policy gates | R:code:deny.toml,code:scripts/check-aoci-abs-paths.sh | A:jobs test apple deny | S:The apple job builds the XCFramework before Xcode; skipping it lets UI-only changes pass while the FFI link is broken
 
 ===/<repository>/crates/odc-cli/===
 Cargo.toml[FG5T]: F:Declares the odc-cli package, its odc binary target and dependencies pinned to the matching odc-core version | R:code:crates/odc-cli/src/main.rs | A:[[bin]] odc odc-core clap serde | S:Scripts invoke target/debug/odc by that exact name; the odc-core version must track the workspace release or the CLI links against a stale core
@@ -92,6 +92,7 @@ build-app.sh[OV6M]: F:Builds the ODCFFI framework and the chosen Apple target, a
 build-odc-xcframework.sh[OV7S]: F:Packs universal macOS, iOS device and simulator slices of ODCFFI into an XCFramework | R:code:crates/odc-ffi/Cargo.toml | A:IPHONEOS_DEPLOYMENT_TARGET MACOSX_DEPLOYMENT_TARGET | S:Each slice must be built with the deployment target the app links against, or ld rejects libSystem symbols at link time
 build-apple.sh[OV4T]: F:Legacy alias that hands off to the repository-root build-app.sh | R:code:build-app.sh | A:exec build-app.sh | S:Holds no build logic; the root script has it
 oald9_raw.py[XG6T]: F:Converts an OALD9 survey drop, one manifest.tsv plus one HTML file per record, into the raw jsonl that profile_compare --source expects | R:code:profiles/oald9.profile.json | A:manifest.tsv main profile_compare --source @@@LINK= | S:It is the reproducible bridge for re-measuring the OALD9 profile without re-scraping the dictionary, and alias rows are counted rather than dropped
+check-aoci-abs-paths.sh[XQ7S]: F:AOCI index structural guard: section headers must be ===/<repository>/..., R refs repo-relative; prose paths allowed; exits 1 with file:line:text | R:code:.github/workflows/ci.yml | A:apple job | S:Built inside an isolated worktree, the index recorded machine-absolute section roots; deleting it left them dangling. Fix with aoci index relocate; structural-only scan ignores prose paths
 
 ===/<repository>/spec/testvectors/===
 block_encoding.json[TG6T]: F:Vector for block framing, offsets and payload bytes of a three-record block | R:code:crates/odc-core/tests/vectors.rs | A:raw_block_hex offsets | S:The vector is consumed by tests only; editing it to match a changed encoder removes the independent check it exists for

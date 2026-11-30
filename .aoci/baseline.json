@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-10-31T03:28:19Z",
-  "updated_at": "2026-11-30T15:15:40Z",
+  "updated_at": "2026-11-30T15:22:22Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -11,9 +11,9 @@
     },
     ".github/workflows/ci.yml": {
       "role": "index",
-      "sha256": "bb64994b08ec4bb6c557af5092d43b7225dd17fac70b28deeb11288c8d2a701f",
-      "size": 2100,
-      "normalized_sha256": "bb64994b08ec4bb6c557af5092d43b7225dd17fac70b28deeb11288c8d2a701f"
+      "sha256": "80e088b65bade1e9b6bd0bea671fc5f4ebbb7e729d8e03135609d42d1c5adc0c",
+      "size": 2660,
+      "normalized_sha256": "80e088b65bade1e9b6bd0bea671fc5f4ebbb7e729d8e03135609d42d1c5adc0c"
     },
     ".gitignore": {
       "role": "index",
@@ -71,9 +71,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "24122a1dd524e33799f9fbe339685c1a2b7ee361e274b67d0b9118b58ac7a77e",
-      "size": 88804,
-      "normalized_sha256": "24122a1dd524e33799f9fbe339685c1a2b7ee361e274b67d0b9118b58ac7a77e"
+      "sha256": "4214ca5dc3af3cd143e53509becdd02f645ab552c3087c7c210eaacbd30f1d87",
+      "size": 89279,
+      "normalized_sha256": "4214ca5dc3af3cd143e53509becdd02f645ab552c3087c7c210eaacbd30f1d87"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -1664,6 +1664,12 @@
       "sha256": "9865097787d9ba20c67ca01fdc47b354887244fb74bdc27404dc52f78f3c9cb2",
       "size": 6018,
       "normalized_sha256": "9865097787d9ba20c67ca01fdc47b354887244fb74bdc27404dc52f78f3c9cb2"
+    },
+    "scripts/check-aoci-abs-paths.sh": {
+      "role": "index",
+      "sha256": "c2b2167346e09af8afe0a185206d531f94385cc909a9d2007a2050cc1904e39c",
+      "size": 3701,
+      "normalized_sha256": "c2b2167346e09af8afe0a185206d531f94385cc909a9d2007a2050cc1904e39c"
     },
     "scripts/e2e.sh": {
       "role": "index",
